@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sonora - Cadastrar álbuns no banco</title>
+  <style>
+    body{margin:0;padding:2rem 1rem;background:#0b0b0b;color:#fff;font-family:"Segoe UI",system-ui,sans-serif}
+    main{max-width:620px;margin:0 auto}
+    h1{font-size:1.6rem;margin:0 0 .5rem}
+    p{color:#b3b3b3;line-height:1.5}
+    button{background:#1ed760;color:#000;border:0;border-radius:50px;padding:.8rem 1.8rem;font-weight:700;font-size:1rem;cursor:pointer}
+    button:disabled{opacity:.5;cursor:default}
+    ul{list-style:none;padding:0;margin:1.5rem 0 0}
+    li{background:#161616;border:1px solid #2a2a2a;border-radius:10px;padding:.7rem 1rem;margin-bottom:.6rem}
+    .ok{color:#1ed760}.erro{color:#ff6b6b}
+    code{background:#222;padding:.1rem .4rem;border-radius:4px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Cadastrar álbuns no banco</h1>
+  <p>Página de <strong>uso único</strong>: grava os 4 álbuns (com as faixas e participações) na coleção <code>albuns</code> do Firestore.
+     Pode clicar mais de uma vez, porque cada álbum tem um ID fixo e é apenas sobrescrito, sem duplicar.</p>
+  <p>Abra esta página pelo <strong>Live Server</strong> e rode <strong>antes</strong> de publicar as regras de segurança (as regras bloqueiam a gravação pelo site).</p>
+  <button id="botao">Cadastrar álbuns</button>
+  <ul id="status"></ul>
+</main>
+
+<script type="module">
+  import { db } from "./firebase.js";
+  import { doc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  // faixa: [nome, participações, reproduções, duração]
+  const f = (nome, feats = [], reproducoes = "", duracao = "") => ({ nome, feats, reproducoes, duracao });
+
+  const albuns = {
+    "swag": {
+      ordem: 1, titulo: "SWAG", artista: "Justin Bieber", ano: 2025, cor: "#454b57",
+      resumo: "21 músicas", capa: "imagens/capa1.jpg",
+      nota: "Entre os convidados do álbum: Gunna, Sexyy Red, Lil B e Druski.",
+      faixas: [
+        f("ALL I CAN TAKE"), f("DAISIES"), f("YUKON"), f("GO BABY"), f("THINGS YOU DO"),
+        f("BUTTERFLIES"), f("WAY IT IS"), f("FIRST PLACE"), f("SOULFUL"), f("WALKING AWAY"),
+        f("GLORY VOICE MEMO"), f("DEVOTION"), f("DADZ LOVE"), f("THERAPY SESSION"), f("SWEET SPOT"),
+        f("STANDING ON BUSINESS"), f("405"), f("SWAG"), f("ZUMA HOUSE"), f("TOO LONG"), f("FORGIVENESS")
+      ]
+    },
+    "xtranho": {
+      ordem: 2, titulo: "XTRANHO", artista: "Matuê", ano: 2025, cor: "#5a5a5a",
+      resumo: "13 músicas, 34min 26 s", capa: "imagens/capa2.png",
+      faixas: [
+        f("REI TUÊ", [], "17.179.572", "2:23"),
+        f("TALKING BOUT", [], "9.909.416", "2:32"),
+        f("MEU CEMITÉRIO", [], "28.910.392", "3:27"),
+        f("ÍCONE FASHION", ["kouth"], "18.689.715", "2:32"),
+        f("AUTOBAHN", ["Cashley"]),
+        f("NANANA", ["N.A.N.A."]),
+        f("FACAS E MACHADOS", ["FAB GODAMN", "okie"]),
+        f("ALTERADO", ["PHL Notunrboy"]),
+        f("PENSAMENTOS PERIGOSOS", ["LPT Zlatan"]),
+        f("XTRANHO", ["Brandão"]),
+        f("BACKSTAGE"), f("TODAS AS LUZES"), f("OS MELHORES")
+      ]
+    },
+    "isso-e-trap-mixtape-2": {
+      ordem: 3, titulo: "Isso é trap Mixtape 2", artista: "Brandão", ano: 2026, cor: "#4a3d1f",
+      resumo: "14 músicas", capa: "imagens/capa3.jpg",
+      faixas: [
+        f("BENÇA"), f("OK"), f("PARIS"), f("WARZONE"), f("BLUNT DE GOIABA"), f("JAQUETA BAPE"),
+        f("MOOD"), f("MILAGRE"), f("FÓRMULAS & MIRAGENS"), f("BUG NA MATRIX"),
+        f("JAPONÊS", ["Matuê"]), f("ROCKSTAR", ["Desiree"]), f("DEPOIS DO SHOW"), f("COMIGO MESMO")
+      ]
+    },
+    "iceman": {
+      ordem: 4, titulo: "iceman", artista: "Drake", ano: 2026, cor: "#4d3f40",
+      resumo: "18 músicas", capa: "imagens/capa4.jpg",
+      faixas: [
+        f("Make Them Cry"), f("Dust"), f("Whisper My Name"), f("Janice STFU"),
+        f("Ran To Atlanta", ["Future", "Molly Santana"]),
+        f("Shabang"), f("Make Them Pay"), f("Burning Bridges"), f("National Treasures"),
+        f("B's On The Table", ["21 Savage"]),
+        f("What Did I Miss?"), f("Plot Twist"), f("2 Hard 4 The Radio"), f("Make Them Remember"),
+        f("Little Birdie"), f("Don't Worry"), f("Firm Friends"), f("Make Them Know")
+      ]
+    }
+  };
+
+  const botao = document.getElementById("botao");
+  const status = document.getElementById("status");
+
+  function linha(texto, classe) {
+    const li = document.createElement("li");
+    if (classe) li.className = classe;
+    li.textContent = texto;
+    status.appendChild(li);
+  }
+
+  botao.addEventListener("click", async () => {
+    botao.disabled = true;
+    status.innerHTML = "";
+    let erros = 0;
+
+    for (const [id, dados] of Object.entries(albuns)) {
+      try {
+        await setDoc(doc(db, "albuns", id), dados);
+        linha("✔ " + dados.titulo + " (" + dados.faixas.length + " faixas) gravado", "ok");
+      } catch (erro) {
+        erros++;
+        console.error(erro);
+        linha("✖ " + dados.titulo + ": " + erro.message, "erro");
+      }
+    }
+
+    linha(erros === 0
+      ? "Pronto! Confira no Firebase em Firestore Database → Dados → albuns."
+      : "Houve erro. Aperte F12 e veja o Console (provável causa: regras ou modo de teste expirado).",
+      erros === 0 ? "ok" : "erro");
+    botao.disabled = false;
+  });
+</script>
+</body>
+</html>

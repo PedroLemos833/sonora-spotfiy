@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sonora Música</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ========== MENU ========== -->
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom">
+    <div class="container">
+      <a class="marca" onclick="irPara('home')">
+        <span class="logo-ico"><svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h6V3H9z"/></svg></span>
+        Sonora
+      </a>
+      <button class="navbar-toggler border-white" data-bs-toggle="collapse" data-bs-target="#navegacao">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navegacao">
+        <ul class="navbar-nav align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" data-alvo="home" onclick="irPara('home')">Início</a></li>
+          <li class="nav-item"><a class="nav-link" data-alvo="albuns" onclick="irPara('albuns')">Álbuns</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-contorno" id="btnMenuEntrar" onclick="irPara('login')">Entrar</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- ================= PÁGINA 1: HOME ================= -->
+<main id="pg-home" class="pagina ativa">
+  <section class="capa-site">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <h1 class="destaque">Música para <span>todos.</span></h1>
+          <p class="lead-cinza mt-3 mb-4">Escute seus álbuns favoritos, descubra novos sons e tenha tudo num só lugar.</p>
+          <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+            <a class="btn btn-verde" onclick="irPara('login')">Entrar</a>
+            <a class="btn btn-contorno" href="#recursos">Saiba mais</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="moldura">
+            <div class="tela-player">
+              <img src="imagens/capa3.jpg" alt="Capa do álbum Isso é trap Mixtape 2">
+              <div class="musica">Isso é trap Mixtape 2</div>
+              <div class="artista">Tocando agora</div>
+              <div class="barra"></div>
+              <div class="controles"><span>⏮</span><span class="play">▶</span><span>⏭</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recursos" class="secao-clara">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="rotulo">Por que ouvir aqui</div>
+        <h2 class="display-5">O que o Sonora tem?</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4"><div class="item-recurso"><h3>Músicas</h3><p>Uma biblioteca para você escutar o que gosta e reunir seus favoritos em um só lugar.</p></div></div>
+        <div class="col-md-4"><div class="item-recurso"><h3>Álbuns</h3><p>Navegue pelas capas, escolha um álbum e acompanhe tudo pelo player.</p></div></div>
+        <div class="col-md-4"><div class="item-recurso"><h3>Sua conta</h3><p>Entre com seu usuário e senha para liberar a área de álbuns.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MENSAGENS (salvas e lidas do banco de dados) ===== -->
+  <section id="mensagens" class="secao-mensagens">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="rotulo">Fale com a gente</div>
+        <h2 class="display-6 fw-bold">Deixe sua mensagem</h2>
+      </div>
+      <div class="row g-5">
+        <div class="col-lg-6">
+          <form id="formulario" class="caixa-form">
+            <div class="mb-3">
+              <label for="nome">Nome</label>
+              <input type="text" id="nome" class="form-control" maxlength="100" required>
+            </div>
+            <div class="mb-3">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label for="mensagem">Mensagem</label>
+              <textarea id="mensagem" class="form-control" maxlength="1000" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-verde">Enviar</button>
+            <p id="aviso"></p>
+          </form>
+        </div>
+        <div class="col-lg-6">
+          <h3 class="h5 fw-bold mb-3">Mensagens recebidas</h3>
+          <ul id="lista"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="passos clara">
+    <div class="container d-flex justify-content-end">
+      <a class="btn btn-verde" onclick="irPara('login')">Prosseguir →</a>
+    </div>
+  </div>
+</main>
+
+<!-- ================= PÁGINA 2: LOGIN ================= -->
+<main id="pg-login" class="pagina">
+  <section class="area-login">
+    <div class="container">
+      <div class="moldura-login">
+        <h2>Entrar</h2>
+        <div class="sub">Acesse o Sonora</div>
+        <form onsubmit="fazerLogin(); return false;">
+          <div class="mb-3">
+            <label for="usuario">Usuário</label>
+            <input type="text" id="usuario" class="form-control campo" autocomplete="off">
+          </div>
+          <div class="mb-3">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" class="form-control campo">
+          </div>
+          <button type="submit" class="btn btn-verde w-100">Entrar</button>
+        </form>
+        <div id="mensagemLogin"></div>
+      </div>
+      <div class="d-flex justify-content-between mt-5">
+        <a class="btn btn-contorno" onclick="irPara('home')">← Voltar</a>
+        <a class="btn btn-verde" onclick="irPara('albuns')">Prosseguir →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= PÁGINA 3: ÁLBUNS (lidos do banco de dados) ================= -->
+<main id="pg-albuns" class="pagina">
+  <section class="area-albuns">
+    <div class="container">
+      <div class="rotulo">Sua biblioteca</div>
+      <h2 class="display-6">Álbuns</h2>
+      <p class="lead-cinza">Passe o mouse sobre uma capa e clique para abrir o álbum.</p>
+
+      <div class="galeria" id="galeria">
+        <p class="lead-cinza">Carregando álbuns do banco de dados...</p>
+      </div>
+
+      <div class="d-flex justify-content-between mt-5">
+        <a class="btn btn-contorno" onclick="irPara('login')">← Voltar</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= PÁGINA 4: ÁLBUM (montada pelo app.js) ================= -->
+<main id="pg-album" class="pagina"></main>
+
+<!-- ========== RODAPÉ ========== -->
+<footer class="py-5">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-md-4">
+        <a class="marca" onclick="irPara('home')">
+          <span class="logo-ico"><svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h6V3H9z"/></svg></span>
+          Sonora
+        </a>
+      </div>
+      <div class="col-6 col-md-2">
+        <h5 class="text-uppercase text-white">Páginas</h5>
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" onclick="irPara('home')">Início</a></li>
+          <li class="nav-item"><a class="nav-link" onclick="irPara('login')">Entrar</a></li>
+          <li class="nav-item"><a class="nav-link" onclick="irPara('albuns')">Álbuns</a></li>
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <h5 class="text-uppercase text-white text-md-end">Redes oficiais do Spotify</h5>
+        <div class="redes justify-content-md-end">
+          <a class="rede" href="https://www.instagram.com/spotify/" target="_blank" rel="noopener" aria-label="Instagram do Spotify">
+            <svg class="traco" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="rede" href="https://www.facebook.com/Spotify" target="_blank" rel="noopener" aria-label="Facebook do Spotify">
+            <svg viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>
+          </a>
+          <a class="rede" href="https://x.com/spotify" target="_blank" rel="noopener" aria-label="X do Spotify">
+            <svg viewBox="0 0 24 24"><path d="M18.2 2.3h3.4l-7.4 8.5L23 21.7h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2.3h7l4.8 6.4 5.4-6.4zm-1.2 17.4h1.9L7 4.2H5l12 15.5z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <p class="text-secondary small mt-4 mb-0">Atividade acadêmica · Criação de Websites</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- type="module" é obrigatório: o app.js usa import -->
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
